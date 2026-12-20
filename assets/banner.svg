@@ -1,82 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Undiscord All DMs: wipe your messages from every DM in one click">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1e1f22"/>
-      <stop offset="1" stop-color="#2b2d31"/>
-    </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#5865F2"/>
-      <stop offset="1" stop-color="#EB459E"/>
-    </linearGradient>
-    <clipPath id="typeClip">
-      <rect class="typer" x="80" y="178" width="0" height="40"/>
-    </clipPath>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Undiscord / All DMs: delete your own messages across every DM in one run">
   <style>
-    text { font-family: "gg sans", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; }
-    .title { font-size: 64px; font-weight: 800; fill: #ffffff; }
-    .tag { font-size: 64px; font-weight: 800; fill: url(#accent); }
-    .sub { font-size: 26px; fill: #b5bac1; }
-    .typer { animation: type 7s steps(46, end) infinite; }
-    @keyframes type { 0% { width: 0 } 45% { width: 568px } 90% { width: 568px } 100% { width: 0 } }
-    .caret { animation: blink 0.8s step-end infinite; }
-    @keyframes blink { 50% { opacity: 0 } }
-    .glow { animation: glow 3s ease-in-out infinite; transform-origin: 905px 150px; }
-    @keyframes glow { 0%,100% { opacity: .12; transform: scale(1) } 50% { opacity: .25; transform: scale(1.08) } }
-    .b1 { animation: del1 6s ease-in-out infinite; }
-    .b2 { animation: del2 6s ease-in-out infinite; }
-    .b3 { animation: del3 6s ease-in-out infinite; }
-    @keyframes del1 { 0%,15% { opacity: 1; transform: translateX(0) } 25%,85% { opacity: 0; transform: translateX(40px) } 100% { opacity: 1; transform: translateX(0) } }
-    @keyframes del2 { 0%,30% { opacity: 1; transform: translateX(0) } 40%,85% { opacity: 0; transform: translateX(40px) } 100% { opacity: 1; transform: translateX(0) } }
-    @keyframes del3 { 0%,45% { opacity: 1; transform: translateX(0) } 55%,85% { opacity: 0; transform: translateX(40px) } 100% { opacity: 1; transform: translateX(0) } }
-    .lid { animation: lid 6s ease-in-out infinite; transform-origin: 1078px 70px; }
-    @keyframes lid { 0%,10%,60%,100% { transform: rotate(0) } 20%,50% { transform: rotate(-18deg) } }
+    .sans { font-family: "Inter", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .mono { font-family: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace; }
+    .t { font-size: 56px; font-weight: 600; letter-spacing: -1.5px; fill: #ececef; }
+    .sub { font-size: 19px; fill: #a0a0ab; }
+    .meta { font-size: 13px; fill: #6b6b76; letter-spacing: .3px; }
+    .lbl { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; fill: #6b6b76; }
+    .nm { font-size: 13.5px; fill: #a0a0ab; }
+    .ct { font-size: 12.5px; fill: #6b6b76; }
+
+    /* 5 chats, 2s each */
+    .sel { animation: sel 10s cubic-bezier(.65,0,.35,1) infinite; }
+    @keyframes sel {
+      0%, 17%  { transform: translateY(0) }
+      20%, 37% { transform: translateY(30px) }
+      40%, 57% { transform: translateY(60px) }
+      60%, 77% { transform: translateY(90px) }
+      80%, 97% { transform: translateY(120px) }
+      100%     { transform: translateY(0) }
+    }
+    .d1 { animation: d1 10s infinite; } .d2 { animation: d2 10s infinite; } .d3 { animation: d3 10s infinite; }
+    .d4 { animation: d4 10s infinite; } .d5 { animation: d5 10s infinite; }
+    @keyframes d1 { 0%, 18% { opacity: 0 } 19%, 98% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes d2 { 0%, 38% { opacity: 0 } 39%, 98% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes d3 { 0%, 58% { opacity: 0 } 59%, 98% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes d4 { 0%, 78% { opacity: 0 } 79%, 98% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes d5 { 0%, 96% { opacity: 0 } 97%, 98% { opacity: 1 } 100% { opacity: 0 } }
+    .bar { animation: bar 10s linear infinite; }
+    @keyframes bar { 0% { width: 0 } 98% { width: 312px } 100% { width: 312px } }
   </style>
 
-  <rect width="1200" height="300" rx="24" fill="url(#bg)"/>
-  <rect x="0" y="292" width="1200" height="8" fill="url(#accent)"/>
+  <rect x=".5" y=".5" width="1199" height="299" rx="16" fill="#121214" stroke="#24242a"/>
 
-  <!-- title -->
-  <text x="80" y="135" class="title">Undiscord <tspan class="tag">· All DMs</tspan></text>
+  <!-- wordmark -->
+  <g transform="translate(80 74) scale(1.25)" fill="none" stroke="#a0a0ab" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+  </g>
+  <text x="78" y="158" class="sans t">Undiscord<tspan fill="#3a3a42" font-weight="300"> / </tspan><tspan fill="#a0a0ab" font-weight="500">All DMs</tspan></text>
+  <text x="80" y="200" class="sans sub">Delete your own messages across every DM, in one run.</text>
+  <text x="80" y="244" class="mono meta">userscript  ·  tampermonkey  ·  MIT</text>
 
-  <!-- typing subtitle -->
-  <g clip-path="url(#typeClip)">
-    <text x="80" y="206" class="sub">Wipe your messages from every DM in one click.</text>
-  </g>
-  <rect x="80" y="182" width="3" height="30" fill="#5865F2" style="animation: blink .8s step-end infinite, caretMove 7s steps(46,end) infinite;"/>
-  <style>
-    @keyframes caretMove { 0% { transform: translateX(0) } 45% { transform: translateX(568px) } 90% { transform: translateX(568px) } 100% { transform: translateX(0) } }
-  </style>
+  <!-- queue panel -->
+  <rect x="768.5" y="44.5" width="351" height="215" rx="10" fill="#161619" stroke="#24242a"/>
+  <text x="788" y="74" class="sans lbl">QUEUE</text>
+  <text x="1100" y="74" text-anchor="end" class="mono ct">5 chats</text>
+  <line x1="769" y1="88" x2="1119" y2="88" stroke="#24242a"/>
 
-  <!-- right side: chat bubbles being deleted -->
-  <circle class="glow" cx="905" cy="150" r="115" fill="#5865F2" opacity=".15"/>
-  <g transform="translate(-120,0)">
-  <g class="b1">
-    <circle cx="880" cy="95" r="16" fill="#5865F2"/>
-    <rect x="905" y="80" width="200" height="30" rx="15" fill="#404249"/>
-    <rect x="920" y="91" width="140" height="8" rx="4" fill="#80848e"/>
+  <rect class="sel" x="776" y="98" width="336" height="26" rx="6" fill="#1f1f24"/>
+
+  <g class="sans nm">
+    <text x="808" y="116">alex</text>
+    <text x="808" y="146">sam</text>
+    <text x="808" y="176">study group</text>
+    <text x="808" y="206">jordan</text>
+    <text x="808" y="236">riley</text>
   </g>
-  <g class="b2">
-    <circle cx="880" cy="150" r="16" fill="#5865F2"/>
-    <rect x="905" y="135" width="170" height="30" rx="15" fill="#404249"/>
-    <rect x="920" y="146" width="110" height="8" rx="4" fill="#80848e"/>
+  <g class="mono ct" text-anchor="end">
+    <text x="1100" y="116">142</text>
+    <text x="1100" y="146">38</text>
+    <text x="1100" y="176">205</text>
+    <text x="1100" y="206">17</text>
+    <text x="1100" y="236">64</text>
   </g>
-  <g class="b3">
-    <circle cx="880" cy="205" r="16" fill="#5865F2"/>
-    <rect x="905" y="190" width="220" height="30" rx="15" fill="#404249"/>
-    <rect x="920" y="201" width="160" height="8" rx="4" fill="#80848e"/>
+  <g fill="#3a3a42">
+    <circle cx="792" cy="111" r="3.5"/><circle cx="792" cy="141" r="3.5"/><circle cx="792" cy="171" r="3.5"/>
+    <circle cx="792" cy="201" r="3.5"/><circle cx="792" cy="231" r="3.5"/>
   </g>
+  <g fill="#46c487">
+    <circle class="d1" cx="792" cy="111" r="3.5"/><circle class="d2" cx="792" cy="141" r="3.5"/><circle class="d3" cx="792" cy="171" r="3.5"/>
+    <circle class="d4" cx="792" cy="201" r="3.5"/><circle class="d5" cx="792" cy="231" r="3.5"/>
   </g>
 
-  <!-- trash can -->
-  <g transform="translate(0,0)">
-    <g class="lid">
-      <rect x="1050" y="62" width="56" height="8" rx="4" fill="#ED4245"/>
-      <rect x="1068" y="54" width="20" height="8" rx="3" fill="#ED4245"/>
-    </g>
-    <path d="M1054 76 h48 l-5 56 a6 6 0 0 1 -6 5 h-26 a6 6 0 0 1 -6 -5 z" fill="#ED4245"/>
-    <rect x="1066" y="86" width="4" height="40" rx="2" fill="#1e1f22" opacity=".5"/>
-    <rect x="1076" y="86" width="4" height="40" rx="2" fill="#1e1f22" opacity=".5"/>
-    <rect x="1086" y="86" width="4" height="40" rx="2" fill="#1e1f22" opacity=".5"/>
-  </g>
+  <!-- overall progress -->
+  <rect x="788" y="248" width="312" height="2" fill="#24242a"/>
+  <rect class="bar" x="788" y="248" width="0" height="2" fill="#5865f2"/>
 </svg>
