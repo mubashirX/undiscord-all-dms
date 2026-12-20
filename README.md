@@ -25,6 +25,14 @@
   <img src="assets/demo.svg" alt="Animation showing the script going through each DM and deleting your messages" width="90%">
 </p>
 
+## 🖼️ The interface
+
+<p align="center">
+  <img src="assets/screenshot.png" alt="Undiscord All DMs window: All DMs card, live stats for deleted, failed, current chat and elapsed time, and the log" width="85%">
+</p>
+
+A redesigned window with a one-click **All DMs** card, live **stat tiles** (deleted · failed · chat *x / N* · elapsed), a status badge, a gradient progress bar and a quick-start guide. **Streamer mode** blurs names and IDs so you can share your screen safely.
+
 ## 🚀 Install
 
 1. Install a userscript manager such as **[Tampermonkey](https://www.tampermonkey.net/)** (Chrome, Firefox, Edge, Opera, Safari).
@@ -44,7 +52,7 @@ Updates come in through Tampermonkey's normal update check.
 | **2** | Click the 🗑️ **trash icon** in the top-right toolbar to open the Undiscord window. |
 | **3** | Under **Channel ID**, click **Load ALL my DMs**. Your user ID, `@me` and all your DM channel IDs are filled in. |
 | **4** | *(Optional)* Untick **Include group DMs** before loading if you only want 1-on-1 chats. |
-| **5** | Click **Start** and confirm once. It now goes through every DM by itself. Watch the log; press **Stop** at any time. |
+| **5** | Click **▶ Delete** and confirm once. It now goes through every DM by itself. Watch the log; press **Stop** at any time. |
 
 All of Undiscord's filters still work and apply to **every** DM in the run: text search, `has: link` / `has: file`, regex pattern, message ID range and date range.
 
@@ -58,6 +66,8 @@ All of Undiscord's filters still work and apply to **every** DM in the run: text
 | One broken DM doesn't stop the whole run | ❌ | ✅ |
 | Shows the person's name for each DM in the log | ❌ | ✅ |
 | Fixed waiting bug when Discord rate-limits searches | ❌ | ✅ |
+| Live stats: total deleted / failed across all DMs, current chat x / N | ❌ | ✅ |
+| Redesigned window with its own dark theme | ❌ | ✅ |
 
 ## 📦 DMs you already closed
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Undiscord (All DMs)
 // @description     Delete your messages in ALL your Discord DMs automatically, one after another. Based on Undiscord by victornpb.
-// @version         5.2.6.1
+// @version         5.2.6.2
 // @author          victornpb (original Undiscord), mubashirX (All DMs mod)
 // @homepageURL     https://github.com/mubashirX/undiscord-all-dms
 // @supportURL      https://github.com/mubashirX/undiscord-all-dms/issues
@@ -30,106 +30,179 @@
 	const VERSION = "5.2.6";
 
 	var themeCss = (`
-/* undiscord window */
-#undiscord.browser { box-shadow: var(--shadow-border), var(--shadow-high); border: 1px solid var(--border-subtle); overflow: hidden; }
-#undiscord.container,
-#undiscord .container { background-color: var(--background-surface-high); border-radius: 8px; box-sizing: border-box; cursor: default; flex-direction: column; }
-#undiscord .header { background-color: var(--background-tertiary); height: 48px; align-items: center; min-height: 48px; padding: 0 16px; display: flex; color: var(--header-secondary); cursor: grab; }
-#undiscord .header .icon { color: var(--interactive-normal); margin-right: 8px; flex-shrink: 0; width: 24; height: 24; }
-#undiscord .header .icon:hover { color: var(--interactive-hover); }
-#undiscord .header h3 { font-size: 16px; line-height: 20px; font-weight: 500; font-family: var(--font-display); color: var(--header-primary); flex-shrink: 0; margin-right: 16px; }
-#undiscord .spacer { flex-grow: 1; }
-#undiscord .header .vert-divider { width: 1px; height: 24px; background-color: var(--background-modifier-accent); margin-right: 16px; flex-shrink: 0; }
-#undiscord legend,
-#undiscord label { color: var(--header-secondary); font-size: 12px; line-height: 16px; font-weight: 500; text-transform: uppercase; cursor: default; font-family: var(--font-display); margin-bottom: 8px; }
-#undiscord .multiInput { display: flex; align-items: center; font-size: 16px; box-sizing: border-box; width: 100%; border-radius: 3px; color: var(--text-default); background-color: var(--input-background); border: none; transition: border-color 0.2s ease-in-out 0s; }
-#undiscord .multiInput :first-child { flex-grow: 1; }
-#undiscord .multiInput button:last-child { margin-right: 4px; }
-#undiscord .input { font-size: 16px; width: 100%; transition: border-color 0.2s ease-in-out 0s; padding: 10px; height: 44px; background-color: var(--input-background); border: 1px solid var(--input-border); border-radius: 8px; box-sizing: border-box; color: var(--text-default); }
-#undiscord fieldset { margin-top: 16px; }
-#undiscord .input-wrapper { display: flex; align-items: center; font-size: 16px; box-sizing: border-box; width: 100%; border-radius: 3px; color: var(--text-default); background-color: var(--input-background); border: none; transition: border-color 0.2s ease-in-out 0s; }
-#undiscord input[type="text"],
-#undiscord input[type="search"],
-#undiscord input[type="password"],
-#undiscord input[type="datetime-local"],
-#undiscord input[type="number"],
-#undiscord input[type="range"] { background-color: var(--input-background); border: 1px solid var(--input-border); border-radius: 8px; box-sizing: border-box; color: var(--text-default); font-size: 16px; height: 44px; padding: 12px 10px; transition: border-color .2s ease-in-out; width: 100%; }
-#undiscord .divider,
-#undiscord hr { border: none; margin-bottom: 24px; padding-bottom: 4px; border-bottom: 1px solid var(--background-modifier-accent); }
-#undiscord .sectionDescription { margin-bottom: 16px; color: var(--header-secondary); font-size: 14px; line-height: 20px; font-weight: 400; }
-#undiscord a { color: var(--text-link); text-decoration: none; }
-#undiscord .btn,
-#undiscord button { position: relative; display: flex; -webkit-box-pack: center; justify-content: center; -webkit-box-align: center; align-items: center; box-sizing: border-box; background: none; border: none; border-radius: 3px; font-size: 14px; font-weight: 500; line-height: 16px; padding: 2px 16px; user-select: none; /* sizeSmall */     width: 60px; height: 32px; min-width: 60px; min-height: 32px; /* lookFilled colorPrimary */     color: rgb(255, 255, 255); background-color: var(--button-secondary-background); }
-#undiscord .sizeMedium { width: 96px; height: 38px; min-width: 96px; min-height: 38px; }
-#undiscord .sizeMedium.icon { width: 38px; min-width: 38px; }
+/* ===== Undiscord (All DMs) UI ===== */
+#undiscord {
+  --u-bg: #313338; --u-deep: #1e1f22; --u-side: #2b2d31; --u-input: #1e1f22; --u-log: #111214;
+  --u-border: rgba(255,255,255,.07); --u-text: #dbdee1; --u-head: #f2f3f5; --u-muted: #949ba4;
+  --u-brand: #5865f2; --u-brand-h: #4752c4; --u-pink: #eb459e; --u-danger: #da373c; --u-danger-h: #a12d2f;
+  --u-green: #57f287; --u-red: #ff8a8d;
+  position: fixed; z-index: 100; top: 58px; right: 10px; display: flex; flex-direction: column;
+  width: 880px; height: 80vh; min-width: 640px; max-width: 100vw; min-height: 480px; max-height: 100vh;
+  color: var(--u-text); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.35);
+  font-family: "gg sans", "Noto Sans", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px;
+  will-change: top, left, width, height;
+}
+#undiscord, #undiscord * { box-sizing: border-box; }
+#undiscord a { color: #00a8fc; text-decoration: none; }
+#undiscord a:hover { text-decoration: underline; }
 #undiscord sup { vertical-align: top; }
-/* lookFilled colorPrimary */
-#undiscord .accent { background-color: var(--brand-experiment); }
-#undiscord .danger { background-color: var(--button-danger-background); }
-#undiscord .positive { background-color: var(--button-positive-background); }
-#undiscord .info { font-size: 12px; line-height: 16px; padding: 8px 10px; color: var(--text-muted); }
-/* Scrollbar */
-#undiscord .scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-#undiscord .scroll::-webkit-scrollbar-corner { background-color: transparent; }
-#undiscord .scroll::-webkit-scrollbar-thumb { background-clip: padding-box; border: 2px solid transparent; border-radius: 4px; background-color: var(--scrollbar-thin-thumb); min-height: 40px; }
-#undiscord .scroll::-webkit-scrollbar-track { border-color: var(--scrollbar-thin-track); background-color: var(--scrollbar-thin-track); border: 2px solid var(--scrollbar-thin-track); }
-/* fade scrollbar */
-#undiscord .scroll::-webkit-scrollbar-thumb,
-#undiscord .scroll::-webkit-scrollbar-track { visibility: hidden; }
-#undiscord .scroll:hover::-webkit-scrollbar-thumb,
-#undiscord .scroll:hover::-webkit-scrollbar-track { visibility: visible; }
-/**** functional classes ****/
-#undiscord.redact .priv { display: none !important; }
-#undiscord.redact x:not(:active) { color: transparent !important; background-color: var(--primary-700) !important; cursor: default; user-select: none; }
-#undiscord.redact x:hover { position: relative; }
-#undiscord.redact x:hover::after { content: "Redacted information (Streamer mode: ON)"; position: absolute; display: inline-block; top: -32px; left: -20px; padding: 4px; width: 150px; font-size: 8pt; text-align: center; white-space: pre-wrap; background-color: var(--background-floating); -webkit-box-shadow: var(--elevation-high); box-shadow: var(--elevation-high); color: var(--text-default); border-radius: 5px; pointer-events: none; }
-#undiscord.redact [priv] { -webkit-text-security: disc !important; }
-#undiscord :disabled { display: none; }
-/**** layout and utility classes ****/
-#undiscord,
-#undiscord * { box-sizing: border-box; }
-#undiscord .col { display: flex; flex-direction: column; }
+#undiscord .spacer { flex-grow: 1; }
 #undiscord .row { display: flex; flex-direction: row; align-items: center; }
+#undiscord .col { display: flex; flex-direction: column; }
 #undiscord .mb1 { margin-bottom: 8px; }
-#undiscord .log { margin-bottom: 0.25em; }
+
+/* header */
+#undiscord .header { position: relative; display: flex; align-items: center; gap: 12px; height: 60px; min-height: 60px; padding: 0 12px 0 14px; cursor: grab;
+  background: linear-gradient(90deg, rgba(88,101,242,.22), rgba(235,69,158,.08) 55%, transparent), var(--u-deep); }
+#undiscord .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, var(--u-brand), var(--u-pink)); opacity: .85; }
+#undiscord .logo { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: #fff;
+  background: linear-gradient(135deg, var(--u-brand), var(--u-pink)); box-shadow: 0 4px 14px rgba(88,101,242,.45); }
+#undiscord .titles { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+#undiscord .titles h3 { margin: 0; font-size: 16px; font-weight: 800; color: var(--u-head); white-space: nowrap; }
+#undiscord .tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .03em; vertical-align: 2px;
+  color: #dfe1ff; background: linear-gradient(90deg, rgba(88,101,242,.55), rgba(235,69,158,.45)); }
+#undiscord .subtitle { font-size: 12px; color: var(--u-muted); white-space: nowrap; }
+#undiscord .pill { display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--u-muted); background: rgba(255,255,255,.06); white-space: nowrap; }
+#undiscord .pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+#undiscord .pill.running { color: var(--u-red); background: rgba(218,55,60,.16); }
+#undiscord .pill.running::before { animation: u-pulse 1.1s ease-in-out infinite; }
+#undiscord .pill.done { color: var(--u-green); background: rgba(35,165,90,.16); }
+@keyframes u-pulse { 50% { opacity: .25; transform: scale(.65); } }
+#undiscord #hide { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; color: var(--u-muted); cursor: pointer; flex-shrink: 0; }
+#undiscord #hide:hover { background: rgba(255,255,255,.08); color: var(--u-head); }
+
+/* layout */
+#undiscord .window-body { display: flex; flex-direction: row; height: calc(100% - 60px); }
+#undiscord .sidebar { width: 300px; min-width: 270px; height: 100%; overflow-y: auto; padding: 14px 12px; background: var(--u-side); border-right: 1px solid var(--u-border); }
+#undiscord .main { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; background: var(--u-bg); }
+#undiscord.hide-sidebar .sidebar { display: none; }
+
+/* hero card */
+#undiscord .hero { padding: 14px; margin-bottom: 12px; border-radius: 12px; border: 1px solid rgba(88,101,242,.5);
+  background: linear-gradient(160deg, rgba(88,101,242,.30), rgba(235,69,158,.12)); }
+#undiscord .hero-title { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 14px; font-weight: 800; color: var(--u-head); }
+#undiscord .hero-desc { margin-bottom: 12px; font-size: 12.5px; line-height: 1.45; color: #c4c9ce; }
+#undiscord .chip { margin-top: 10px; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--u-green); background: rgba(35,165,90,.16); }
+
+/* collapsible sections */
+#undiscord details { margin-bottom: 8px; border-radius: 10px; border: 1px solid var(--u-border); background: rgba(0,0,0,.14); overflow: hidden; }
+#undiscord summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 11px 12px; cursor: pointer; user-select: none; font-size: 13px; font-weight: 700; color: var(--u-head); }
+#undiscord summary::-webkit-details-marker { display: none; }
+#undiscord summary::after { content: ""; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid var(--u-muted); border-bottom: 2px solid var(--u-muted); transform: rotate(-45deg); transition: transform .15s; }
+#undiscord details[open] > summary::after { transform: rotate(45deg); }
+#undiscord summary:hover { background: rgba(255,255,255,.04); }
+#undiscord details > fieldset { padding: 0 12px; }
+#undiscord details > fieldset:last-of-type { padding-bottom: 12px; }
+#undiscord fieldset { border: none; margin: 0 0 6px; padding: 0; min-width: 0; }
+#undiscord legend, #undiscord .lbl { display: flex; width: 100%; align-items: center; justify-content: space-between; float: none; padding: 0; margin: 8px 0 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--u-muted); }
+#undiscord legend a, #undiscord .lbl a { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+#undiscord details hr { border: none; border-top: 1px solid var(--u-border); margin: 10px 0; }
+#undiscord .sectionDescription { margin: 6px 0 4px; font-size: 12px; line-height: 1.45; color: var(--u-muted); }
+
+/* inputs */
+#undiscord input[type="text"], #undiscord input[type="search"], #undiscord input[type="password"], #undiscord input[type="number"], #undiscord input[type="datetime-local"] {
+  width: 100%; height: 38px; padding: 0 12px; font-family: inherit; font-size: 14px; color: var(--u-text);
+  background: var(--u-input); border: 1px solid rgba(0,0,0,.4); border-radius: 8px; outline: none; transition: border-color .15s, box-shadow .15s; color-scheme: dark; }
+#undiscord input[type="text"]:focus, #undiscord input[type="datetime-local"]:focus { border-color: var(--u-brand); box-shadow: 0 0 0 3px rgba(88,101,242,.28); }
+#undiscord input::placeholder { color: #6d6f78; }
+#undiscord input[type="file"] { width: 100%; font-size: 12px; color: var(--u-muted); }
+#undiscord input[type="file"]::file-selector-button { margin-right: 10px; padding: 7px 12px; border: none; border-radius: 8px; color: #fff; background: #4e5058; font: inherit; font-weight: 600; cursor: pointer; }
+#undiscord input[type="range"] { flex-grow: 1; height: auto; padding: 0; margin: 0; border: none; background: transparent; accent-color: var(--u-brand); }
+#undiscord input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--u-brand); cursor: pointer; flex-shrink: 0; }
+#undiscord .input-wrapper { display: flex; align-items: center; gap: 8px; width: 100%; }
+#undiscord .input-wrapper .info { font-size: 16px; color: var(--u-muted); }
+#undiscord #searchDelayValue, #undiscord #deleteDelayValue { min-width: 70px; padding: 5px 8px; border-radius: 6px; text-align: right; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--u-head); background: var(--u-input); }
+#undiscord .multiInput { display: flex; align-items: center; gap: 6px; width: 100%; }
+#undiscord .multiInput .input-wrapper { flex-grow: 1; min-width: 0; }
+#undiscord .check { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; font-weight: 500; color: var(--u-text); cursor: pointer; user-select: none; }
+
+/* buttons */
+#undiscord button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; flex-shrink: 0;
+  font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; color: #fff; background: #4e5058; border: none; border-radius: 8px; cursor: pointer;
+  transition: background .15s, box-shadow .15s, transform .05s; }
+#undiscord button:hover { background: #6d6f78; }
+#undiscord button:active { transform: translateY(1px); }
+#undiscord .multiInput button { height: 38px; padding: 0 12px; background: rgba(255,255,255,.08); }
+#undiscord .multiInput button:hover { background: rgba(255,255,255,.16); }
+#undiscord button.primary { background: var(--u-brand); }
+#undiscord button.primary:hover { background: var(--u-brand-h); }
+#undiscord button.danger { background: var(--u-danger); box-shadow: 0 4px 14px rgba(218,55,60,.3); }
+#undiscord button.danger:hover { background: var(--u-danger-h); }
+#undiscord button.ghost { color: var(--u-muted); background: transparent; }
+#undiscord button.ghost:hover { color: var(--u-head); background: rgba(255,255,255,.07); }
+#undiscord button.block { width: 100%; height: 40px; font-size: 14px; }
+#undiscord button.lg { height: 38px; padding: 0 18px; font-size: 14px; }
+#undiscord button.icon-btn { width: 38px; height: 38px; padding: 0; }
+#undiscord :disabled { display: none !important; }
+
+/* toolbar, stats, progress */
+#undiscord .tbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--u-border); }
+#undiscord .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 14px 0; }
+#undiscord .stat { min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--u-border); background: var(--u-side); }
+#undiscord .stat .k { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--u-muted); }
+#undiscord .stat .v { margin-top: 2px; font-size: 21px; font-weight: 800; color: var(--u-head); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#undiscord .stat .s { min-height: 15px; margin-top: 1px; font-size: 11.5px; color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#undiscord .stat.green .v { color: var(--u-green); }
+#undiscord .stat.red .v { color: var(--u-red); }
+#undiscord .progress-wrap { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; }
+#undiscord #progressBar { flex-grow: 1; height: 8px; margin: 0; border: none; border-radius: 999px; overflow: hidden; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,.07); }
+#undiscord #progressBar::-webkit-progress-bar { background: rgba(255,255,255,.07); border-radius: 999px; }
+#undiscord #progressBar::-webkit-progress-value { background: linear-gradient(90deg, var(--u-brand), var(--u-pink)); border-radius: 999px; transition: width .3s; }
+#undiscord #progressBar::-moz-progress-bar { background: linear-gradient(90deg, var(--u-brand), var(--u-pink)); border-radius: 999px; }
+#undiscord #progressBar:indeterminate { background: linear-gradient(90deg, transparent, rgba(88,101,242,.85), transparent) 0 0 / 35% 100% no-repeat, rgba(255,255,255,.07); animation: u-indet 1.2s linear infinite; }
+#undiscord #progressBar:indeterminate::-webkit-progress-bar { background: transparent; }
+@keyframes u-indet { from { background-position: -50% 0, 0 0; } to { background-position: 150% 0, 0 0; } }
+#undiscord #progressPercent { font-size: 12px; color: var(--u-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* log */
+#undiscord #logArea { flex-grow: 1; margin: 12px 14px; padding: 12px 14px; overflow: auto; cursor: auto; user-select: text;
+  white-space: pre-wrap; word-break: break-word; font-family: "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace; font-size: 12px; line-height: 1.55;
+  color: var(--u-text); background: var(--u-log); border: 1px solid var(--u-border); border-radius: 10px; }
+#undiscord .log { margin-bottom: .2em; }
 #undiscord .log-debug { color: inherit; }
-#undiscord .log-info { color: #00b0f4; }
-#undiscord .log-verb { color: #72767d; }
-#undiscord .log-warn { color: #faa61a; }
-#undiscord .log-error { color: #f04747; }
-#undiscord .log-success { color: #43b581; }
+#undiscord .log-info { color: #00a8fc; }
+#undiscord .log-verb { color: #80848e; }
+#undiscord .log-warn { color: #f0b232; }
+#undiscord .log-error { color: #f23f42; }
+#undiscord .log-success { color: #23a55a; }
+#undiscord .welcome { white-space: normal; font-family: "gg sans", "Noto Sans", "Segoe UI", -apple-system, Arial, sans-serif; }
+#undiscord .welcome h4 { margin: 2px 0 12px; font-size: 15px; color: var(--u-head); }
+#undiscord .steps { display: grid; gap: 8px; margin-bottom: 14px; }
+#undiscord .step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; border-radius: 10px; border: 1px solid var(--u-border); background: var(--u-side); }
+#undiscord .step .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--u-brand), var(--u-pink)); }
+#undiscord .welcome .foot { font-size: 12px; color: var(--u-muted); }
+
+/* footer */
+#undiscord .footer { position: relative; display: flex; align-items: center; gap: 10px; padding: 0 14px 10px; }
+#undiscord .credits { margin-top: 14px; padding: 0 4px; font-size: 11.5px; line-height: 1.6; text-align: center; color: var(--u-muted); }
+.resize-handle { position: absolute; bottom: -15px; right: -15px; width: 30px; height: 30px; transform: rotate(-45deg); background: repeating-linear-gradient(0, rgba(255,255,255,.18), rgba(255,255,255,.18) 1px, transparent 2px, transparent 4px); cursor: nwse-resize; }
+
+/* scrollbars */
+#undiscord .scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+#undiscord .scroll::-webkit-scrollbar-corner { background: transparent; }
+#undiscord .scroll::-webkit-scrollbar-thumb { background-clip: padding-box; border: 2px solid transparent; border-radius: 4px; background-color: rgba(255,255,255,.14); min-height: 40px; }
+#undiscord .scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* streamer mode (redact) */
+#undiscord.redact .priv { display: none !important; }
+#undiscord.redact x:not(:active) { color: transparent !important; background-color: #4e5058 !important; border-radius: 3px; cursor: default; user-select: none; }
+#undiscord.redact x:hover { position: relative; }
+#undiscord.redact x:hover::after { content: "Redacted information (Streamer mode: ON)"; position: absolute; display: inline-block; top: -32px; left: -20px; padding: 4px; width: 150px; font-size: 8pt; text-align: center; white-space: pre-wrap; background-color: #111214; box-shadow: 0 8px 16px rgba(0,0,0,.4); color: var(--u-text); border-radius: 5px; pointer-events: none; }
+#undiscord.redact [priv] { -webkit-text-security: disc !important; }
+
+/* toolbar trash button inside Discord */
+#undicord-btn { position: relative; width: auto; height: 24px; margin: 0 8px; cursor: pointer; color: var(--interactive-normal, #b5bac1); flex: 0 0 auto; }
+#undicord-btn:hover { color: var(--interactive-hover, #dbdee1); }
+#undicord-btn progress { position: absolute; top: 25px; left: -4px; width: 32px; height: 4px; display: none; -webkit-appearance: none; appearance: none; border: none; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.12); }
+#undicord-btn progress::-webkit-progress-bar { background: rgba(255,255,255,.12); }
+#undicord-btn progress::-webkit-progress-value { background: #eb459e; }
+#undicord-btn.running { color: #f23f42 !important; }
+#undicord-btn.running progress { display: block; }
 `);
 
-	var mainCss = (`
-/**** Undiscord Button ****/
-#undicord-btn { position: relative; width: auto; height: 24px; margin: 0 8px; cursor: pointer; color: var(--interactive-normal); flex: 0 0 auto; }
-#undicord-btn progress { position: absolute; top: 23px; left: -4px; width: 32px; height: 12px; display: none; }
-#undicord-btn.running { color: var(--button-danger-background) !important; }
-#undicord-btn.running progress { display: block; }
-/**** Undiscord Interface ****/
-#undiscord { position: fixed; z-index: 100; top: 58px; right: 10px; display: flex; flex-direction: column; width: 800px; height: 80vh; min-width: 610px; max-width: 100vw; min-height: 448px; max-height: 100vh; color: var(--text-normal); border-radius: 4px; background-color: var(--background-secondary); box-shadow: var(--elevation-stroke), var(--elevation-high); will-change: top, left, width, height; }
-#undiscord .header .icon { cursor: pointer; }
-#undiscord .window-body { height: calc(100% - 48px); }
-#undiscord .sidebar { overflow: hidden scroll; overflow-y: auto; width: 270px; min-width: 250px; height: 100%; max-height: 100%; padding: 8px; background: var(--bg-overlay-4, var(--background-base-lowest)); }
-#undiscord .sidebar legend,
-#undiscord .sidebar label { display: block; width: 100%; }
-#undiscord .main { display: flex; max-width: calc(100% - 250px); background-color: var(--bg-overlay-chat, var(--background-base-lower)); flex-grow: 1; }
-#undiscord.hide-sidebar .sidebar { display: none; }
-#undiscord.hide-sidebar .main { max-width: 100%; }
-#undiscord #logArea { font-family: Consolas, Liberation Mono, Menlo, Courier, monospace; font-size: 0.75rem; overflow: auto; padding: 10px; user-select: text; flex-grow: 1; flex-grow: 1; cursor: auto; }
-#undiscord .tbar { padding: 8px; background-color: var(--bg-overlay-2, var(--__header-bar-background)); }
-#undiscord .tbar button { margin-right: 4px; margin-bottom: 4px; }
-#undiscord .footer { cursor: se-resize; padding-right: 30px; }
-#undiscord .footer #progressPercent { padding: 0 1em; font-size: small; color: var(--interactive-muted); flex-grow: 1; }
-.resize-handle { position: absolute; bottom: -15px; right: -15px; width: 30px; height: 30px; transform: rotate(-45deg); background: repeating-linear-gradient(0, var(--background-modifier-accent), var(--background-modifier-accent) 1px, transparent 2px, transparent 4px); cursor: nwse-resize; }
-/**** Elements ****/
-#undiscord summary { font-size: 16px; font-weight: 500; line-height: 20px; position: relative; overflow: hidden; margin-bottom: 2px; padding: 6px 10px; cursor: pointer; white-space: nowrap; text-overflow: ellipsis; color: var(--interactive-normal); border-radius: 4px; flex-shrink: 0; }
-#undiscord fieldset { padding-left: 8px; }
-#undiscord legend a { float: right; text-transform: initial; }
-#undiscord progress { height: 8px; margin-top: 4px; flex-grow: 1; }
-#undiscord .importJson { display: flex; flex-direction: row; }
-#undiscord .importJson button { margin-left: 5px; width: fit-content; }
-`);
+	var mainCss = (``);
 
 	var dragCss = (`
 [name^="grab-"] { position: absolute; --size: 6px; --corner-size: 16px; --offset: -1px; z-index: 9; }
@@ -158,263 +231,176 @@
 	var undiscordTemplate = (`
 <div id="undiscord" class="browser container redact" style="display:none;">
     <div class="header">
-        <svg class="icon" aria-hidden="false" width="24" height="24" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M15 3.999V2H9V3.999H3V5.999H21V3.999H15Z"></path>
-            <path fill="currentColor"
-                d="M5 6.99902V18.999C5 20.101 5.897 20.999 7 20.999H17C18.103 20.999 19 20.101 19 18.999V6.99902H5ZM11 17H9V11H11V17ZM15 17H13V11H15V17Z">
-            </path>
-        </svg>
-        <h3>Undiscord</h3>
-        <div class="vert-divider"></div>
-        <span> Bulk delete messages</span>
+        <div class="logo">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M15 3.999V2H9V3.999H3V5.999H21V3.999H15Z"></path>
+                <path fill="currentColor" d="M5 6.99902V18.999C5 20.101 5.897 20.999 7 20.999H17C18.103 20.999 19 20.101 19 18.999V6.99902H5ZM11 17H9V11H11V17ZM15 17H13V11H15V17Z"></path>
+            </svg>
+        </div>
+        <div class="titles">
+            <h3>Undiscord<span class="tag">ALL DMs</span></h3>
+            <span class="subtitle">Bulk delete your messages</span>
+        </div>
         <div class="spacer"></div>
-        <div id="hide" class="icon" aria-label="Close" role="button" tabindex="0">
-            <svg aria-hidden="false" width="24" height="24" viewBox="0 0 24 24">
-                <path fill="currentColor"
-                    d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z">
-                </path>
+        <span id="statusPill" class="pill">Idle</span>
+        <div id="hide" aria-label="Close" role="button" tabindex="0">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+                <path fill="currentColor" d="M18.4 4L12 10.4L5.6 4L4 5.6L10.4 12L4 18.4L5.6 20L12 13.6L18.4 20L20 18.4L13.6 12L20 5.6L18.4 4Z"></path>
             </svg>
         </div>
     </div>
-    <div class="window-body" style="display: flex; flex-direction: row;">
+    <div class="window-body">
         <div class="sidebar scroll">
+            <div class="hero">
+                <div class="hero-title">⚡ All DMs mode</div>
+                <div class="hero-desc">Queue every open DM, then press <b>Delete</b> once. It goes through all of them by itself.</div>
+                <button id="getAllDms" class="primary block">Load ALL my DMs</button>
+                <label class="check" style="margin-top:8px"><input id="includeGroupDms" type="checkbox" checked>Include group DMs</label>
+                <div id="dmCount" class="chip" style="display:none"></div>
+            </div>
+
             <details open>
-                <summary>General</summary>
+                <summary>👤 General</summary>
                 <fieldset>
-                    <legend>
-                        Author ID
-                        <a href="{{WIKI}}/authorId" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Author ID <a href="{{WIKI}}/authorId" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="multiInput">
-                        <div class="input-wrapper">
-                            <input class="input" id="authorId" type="text" priv>
-                        </div>
+                        <div class="input-wrapper"><input class="input" id="authorId" type="text" placeholder="Your user ID" priv></div>
                         <button id="getAuthor">me</button>
                     </div>
                 </fieldset>
-                <hr>
                 <fieldset>
-                    <legend>
-                        Server ID
-                        <a href="{{WIKI}}/guildId" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Server ID <a href="{{WIKI}}/guildId" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="multiInput">
-                        <div class="input-wrapper">
-                            <input class="input" id="guildId" type="text" priv>
-                        </div>
+                        <div class="input-wrapper"><input class="input" id="guildId" type="text" placeholder="@me for DMs" priv></div>
                         <button id="getGuild">current</button>
                     </div>
                 </fieldset>
                 <fieldset>
-                    <legend>
-                        Channel ID
-                        <a href="{{WIKI}}/channelId" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="multiInput mb1">
-                        <div class="input-wrapper">
-                            <input class="input" id="channelId" type="text" priv>
-                        </div>
+                    <legend>Channel ID <a href="{{WIKI}}/channelId" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
+                    <div class="multiInput">
+                        <div class="input-wrapper"><input class="input" id="channelId" type="text" placeholder="One ID, or many separated by commas" priv></div>
                         <button id="getChannel">current</button>
                     </div>
-                    <div class="sectionDescription">
-                        <label class="row"><input id="includeNsfw" type="checkbox">This is a NSFW channel</label>
-                    </div>
-                    <div class="sectionDescription">
-                        <button id="getAllDms" style="width:100%">Load ALL my DMs</button>
-                        <label class="row"><input id="includeGroupDms" type="checkbox" checked>Include group DMs</label>
-                        Fills Server ID with @me and Channel ID with every open DM, then Start goes through them one by one.
-                    </div>
+                    <label class="check"><input id="includeNsfw" type="checkbox">This is a NSFW channel</label>
                 </fieldset>
             </details>
+
             <details>
-                <summary>Wipe Archive</summary>
+                <summary>📦 Wipe Archive</summary>
                 <fieldset>
-                    <legend>
-                        Import index.json
-                        <a href="{{WIKI}}/importJson" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="input-wrapper">
-                        <input type="file" id="importJsonInput" accept="application/json,.json" style="width:100%";>
-                    </div>
-                    <div class="sectionDescription">
-                        <br>
-                        After requesting your data from discord, you can import it here.<br>
-                        Select the "messages/index.json" file from the discord archive.
-                    </div>
+                    <legend>Import index.json <a href="{{WIKI}}/importJson" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
+                    <div class="input-wrapper"><input type="file" id="importJsonInput" accept="application/json,.json"></div>
+                    <div class="sectionDescription">Includes DMs you already closed. Request your data from Discord, then pick <b>messages/index.json</b> from the package.</div>
                 </fieldset>
             </details>
-            <hr>
+
             <details>
-                <summary>Filter</summary>
+                <summary>🔍 Filter</summary>
                 <fieldset>
-                    <legend>
-                        Search
-                        <a href="{{WIKI}}/filters" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="input-wrapper">
-                        <input id="search" type="text" placeholder="Containing text" priv>
-                    </div>
-                    <div class="sectionDescription">
-                        Only delete messages that contain the text
-                    </div>
-                    <div class="sectionDescription">
-                        <label><input id="hasLink" type="checkbox">has: link</label>
-                    </div>
-                    <div class="sectionDescription">
-                        <label><input id="hasFile" type="checkbox">has: file</label>
-                    </div>
-                    <div class="sectionDescription">
-                        <label><input id="includePinned" type="checkbox">Include pinned</label>
-                    </div>
+                    <legend>Search <a href="{{WIKI}}/filters" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
+                    <div class="input-wrapper"><input id="search" type="text" placeholder="Only messages containing…" priv></div>
+                    <label class="check"><input id="hasLink" type="checkbox">has: link</label>
+                    <label class="check"><input id="hasFile" type="checkbox">has: file</label>
+                    <label class="check"><input id="includePinned" type="checkbox">Include pinned</label>
                 </fieldset>
-                <hr>
                 <fieldset>
-                    <legend>
-                        Pattern
-                        <a href="{{WIKI}}/pattern" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="sectionDescription">
-                        Delete messages that match the regular expression
-                    </div>
+                    <legend>Pattern <a href="{{WIKI}}/pattern" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="input-wrapper">
-                        <span class="info">/</span>
-                        <input id="pattern" type="text" placeholder="regular expression" priv>
-                        <span class="info">/</span>
+                        <span class="info">/</span><input id="pattern" type="text" placeholder="regular expression" priv><span class="info">/</span>
                     </div>
+                    <div class="sectionDescription">Only delete messages that match the regular expression.</div>
                 </fieldset>
             </details>
+
             <details>
-                <summary>Messages interval</summary>
+                <summary>🧭 Messages interval</summary>
                 <fieldset>
-                    <legend>
-                        Interval of messages
-                        <a href="{{WIKI}}/messageId" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Interval of messages <a href="{{WIKI}}/messageId" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="multiInput mb1">
-                        <div class="input-wrapper">
-                            <input id="minId" type="text" placeholder="After a message" priv>
-                        </div>
+                        <div class="input-wrapper"><input id="minId" type="text" placeholder="After a message" priv></div>
                         <button id="pickMessageAfter">Pick</button>
                     </div>
                     <div class="multiInput">
-                        <div class="input-wrapper">
-                            <input id="maxId" type="text" placeholder="Before a message" priv>
-                        </div>
+                        <div class="input-wrapper"><input id="maxId" type="text" placeholder="Before a message" priv></div>
                         <button id="pickMessageBefore">Pick</button>
                     </div>
-                    <div class="sectionDescription">
-                        Specify an interval to delete messages.
-                    </div>
+                    <div class="sectionDescription">Only delete messages between two messages.</div>
                 </fieldset>
             </details>
+
             <details>
-                <summary>Date interval</summary>
+                <summary>📅 Date interval</summary>
                 <fieldset>
-                    <legend>
-                        After date
-                        <a href="{{WIKI}}/dateRange" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="input-wrapper mb1">
-                        <input id="minDate" type="datetime-local" title="Messages posted AFTER this date">
-                    </div>
-                    <legend>
-                        Before date
-                        <a href="{{WIKI}}/dateRange" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
-                    <div class="input-wrapper">
-                        <input id="maxDate" type="datetime-local" title="Messages posted BEFORE this date">
-                    </div>
-                    <div class="sectionDescription">
-                        Delete messages that were posted between the two dates.
-                    </div>
-                    <div class="sectionDescription">
-                        * Filtering by date doesn't work if you use the "Messages interval".
-                    </div>
+                    <legend>After date <a href="{{WIKI}}/dateRange" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
+                    <div class="input-wrapper"><input id="minDate" type="datetime-local" title="Messages posted AFTER this date"></div>
+                    <div class="lbl">Before date</div>
+                    <div class="input-wrapper"><input id="maxDate" type="datetime-local" title="Messages posted BEFORE this date"></div>
+                    <div class="sectionDescription">Doesn't work together with "Messages interval".</div>
                 </fieldset>
             </details>
-            <hr>
+
             <details>
-                <summary>Advanced settings</summary>
+                <summary>⚙️ Advanced settings</summary>
                 <fieldset>
-                    <legend>
-                        Search delay
-                        <a href="{{WIKI}}/delay" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Search delay <a href="{{WIKI}}/delay" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="input-wrapper">
                         <input id="searchDelay" type="range" value="30000" step="100" min="100" max="60000">
                         <div id="searchDelayValue"></div>
                     </div>
                 </fieldset>
                 <fieldset>
-                    <legend>
-                        Delete delay
-                        <a href="{{WIKI}}/delay" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Delete delay <a href="{{WIKI}}/delay" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="input-wrapper">
                         <input id="deleteDelay" type="range" value="1000" step="50" min="50" max="10000">
                         <div id="deleteDelayValue"></div>
                     </div>
-                    <br>
-                    <div class="sectionDescription">
-                        This will affect the speed in which the messages are deleted.
-                        Use the help link for more information.
-                    </div>
+                    <div class="sectionDescription">Lower is faster but gets rate-limited more. Defaults are safest.</div>
                 </fieldset>
-                <hr>
                 <fieldset>
-                    <legend>
-                        Authorization Token
-                        <a href="{{WIKI}}/authToken" title="Help" target="_blank" rel="noopener noreferrer">help</a>
-                    </legend>
+                    <legend>Authorization Token <a href="{{WIKI}}/authToken" title="Help" target="_blank" rel="noopener noreferrer">help</a></legend>
                     <div class="multiInput">
-                        <div class="input-wrapper">
-                            <input class="input" id="token" type="text" autocomplete="dont" priv>
-                        </div>
+                        <div class="input-wrapper"><input class="input" id="token" type="text" autocomplete="dont" placeholder="Auto-detected" priv></div>
                         <button id="getToken">fill</button>
                     </div>
                 </fieldset>
             </details>
-            <hr>
-            <div></div>
-            <div class="info">
-                Undiscord {{VERSION}}
-                <br> victornpb
+
+            <div class="credits">
+                Based on <a href="{{HOME}}" target="_blank" rel="noopener noreferrer">Undiscord</a> {{VERSION}} by victornpb<br>
+                <a href="{{MODHOME}}" target="_blank" rel="noopener noreferrer">All DMs mod</a>
             </div>
         </div>
+
         <div class="main col">
-            <div class="tbar col">
-                <div class="row">
-                    <button id="toggleSidebar" class="sizeMedium icon">☰</button>
-                    <button id="start" class="sizeMedium danger" style="width: 150px;" title="Start the deletion process">▶︎ Delete</button>
-                    <button id="stop" class="sizeMedium" title="Stop the deletion process" disabled>🛑 Stop</button>
-                    <button id="clear" class="sizeMedium">Clear log</button>
-                    <label class="row" title="Hide sensitive information on your screen for taking screenshots">
-                        <input id="redact" type="checkbox" checked> Streamer mode
-                    </label>
-                </div>
-                <div class="row">
-                    <progress id="progressBar" style="display:none;"></progress>
-                </div>
-            </div>
-            <pre id="logArea" class="logarea scroll">
-                <div class="" style="background: var(--background-mentioned); padding: .5em;">Notice: Undiscord may be working slower than usual and<wbr>require multiple attempts due to a recent Discord update.<br>We're working on a fix, and we thank you for your patience.</div>
-                <center>
-                    <div>Star <a href="{{HOME}}" target="_blank" rel="noopener noreferrer">this project</a> on GitHub!</div>
-                    <div><a href="{{HOME}}/discussions" target="_blank" rel="noopener noreferrer">Issues or help</a></div>
-                </center>
-            </pre>
-            <div class="tbar footer row">
-                <div id="progressPercent"></div>
+            <div class="tbar">
+                <button id="toggleSidebar" class="icon-btn" title="Toggle sidebar">☰</button>
+                <button id="start" class="danger lg" title="Start the deletion process">▶ Delete</button>
+                <button id="stop" class="lg" title="Stop the deletion process" disabled>■ Stop</button>
+                <button id="clear" class="ghost">Clear log</button>
                 <span class="spacer"></span>
-                <label>
-                    <input id="autoScroll" type="checkbox" checked> Auto scroll
+                <label class="check" title="Hide sensitive information on your screen for taking screenshots">
+                    <input id="redact" type="checkbox" checked>Streamer mode
                 </label>
+            </div>
+            <div class="stats">
+                <div class="stat green"><div class="k">Deleted</div><div class="v" id="statDeleted">0</div><div class="s" id="statDeletedSub">&nbsp;</div></div>
+                <div class="stat red"><div class="k">Failed</div><div class="v" id="statFailed">0</div><div class="s">&nbsp;</div></div>
+                <div class="stat"><div class="k">Chat</div><div class="v" id="statJob">–</div><div class="s" id="statJobSub">&nbsp;</div></div>
+                <div class="stat"><div class="k">Elapsed</div><div class="v" id="statTime">0h 0m 0s</div><div class="s" id="statTimeSub">&nbsp;</div></div>
+            </div>
+            <div class="progress-wrap">
+                <progress id="progressBar" style="display:none;"></progress>
+                <div id="progressPercent" style="display:none;"></div>
+            </div>
+            <pre id="logArea" class="logarea scroll"><div class="welcome"><h4>Quick start</h4><div class="steps"><div class="step"><span class="n">1</span><div>Click <b>Load ALL my DMs</b> in the sidebar. Your user ID and every open DM get filled in.</div></div><div class="step"><span class="n">2</span><div>Optional: add filters (text, links, files, dates) in the sidebar. They apply to every DM.</div></div><div class="step"><span class="n">3</span><div>Press <b>▶ Delete</b> and confirm once. Leave this tab open. Large histories can take hours because of Discord's rate limits.</div></div></div><div class="foot">Only <b>your</b> messages can be deleted, and deleted messages can't be recovered. Like it? ⭐ <a href="{{HOME}}" target="_blank" rel="noopener noreferrer">Star the original Undiscord</a> · <a href="{{MODHOME}}/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></div></div></pre>
+            <div class="footer">
+                <span class="spacer"></span>
+                <label class="check"><input id="autoScroll" type="checkbox" checked>Auto scroll</label>
                 <div class="resize-handle"></div>
             </div>
         </div>
     </div>
 </div>
-
 `);
 
 	const log = {
@@ -523,9 +509,13 @@
 	    }
 	    this._userStopped = false;
 	    this.state.running = true;
+	    this.batch = { index: 0, total: queue.length, label: '', prevDeleted: 0, prevFailed: 0 };
 	    if (this.onStart) this.onStart(this.state, this.stats);
 	    for (let i = 0; i < queue.length; i++) {
 	      const job = queue[i];
+	      this.batch.index = i + 1;
+	      this.batch.label = job.label || job.channelId || '';
+	      if (this.onProgress) this.onProgress(this.state, this.stats);
 	      log.info('Starting job...', `(${i + 1}/${queue.length})`, job.label ? `<b>${redact(job.label)}</b>` : '');
 
 	      // set options
@@ -542,11 +532,16 @@
 	      if (this._userStopped) break;
 
 	      log.info('Job ended.', `(${i + 1}/${queue.length})`);
+	      this.batch.prevDeleted += this.state.delCount;
+	      this.batch.prevFailed += this.state.failCount;
 	      this.resetState();
 	      this.options.askForConfirmation = false;
 	      this.state.running = true; // continue running
 	    }
 
+	    this.batch.prevDeleted += this.state.delCount;
+	    this.batch.prevFailed += this.state.failCount;
+	    this.resetState();
 	    log.info('Batch finished.');
 	    this.state.running = false;
 	    if (this.onStop) this.onStop(this.state, this.stats);
@@ -1198,11 +1193,21 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	};
 	window.messagePicker = messagePicker;
 
+	// Discord hides window.localStorage, so read it through a temporary iframe (removed right after)
+	function readLocalStorage(key) {
+	  const frame = document.body.appendChild(document.createElement('iframe'));
+	  frame.style.display = 'none';
+	  try {
+	    return frame.contentWindow.localStorage[key];
+	  } finally {
+	    frame.remove();
+	  }
+	}
+
 	function getToken() {
 	  window.dispatchEvent(new Event('beforeunload'));
-	  const LS = document.body.appendChild(document.createElement('iframe')).contentWindow.localStorage;
 	  try {
-	    return JSON.parse(LS.token);
+	    return JSON.parse(readLocalStorage('token'));
 	  } catch {
 	    log.info('Could not automatically detect Authorization Token in local storage!');
 	    log.info('Attempting to grab token using webpack');
@@ -1211,8 +1216,7 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	}
 
 	function getAuthorId() {
-	  const LS = document.body.appendChild(document.createElement('iframe')).contentWindow.localStorage;
-	  return JSON.parse(LS.user_id_cache);
+	  return JSON.parse(readLocalStorage('user_id_cache'));
 	}
 
 	function getGuildId() {
@@ -1246,6 +1250,7 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	// links
 	const HOME = 'https://github.com/victornpb/undiscord';
 	const WIKI = 'https://github.com/victornpb/undiscord/wiki';
+	const MODHOME = 'https://github.com/mubashirX/undiscord-all-dms';
 
 	const undiscordCore = new UndiscordCore();
 	messagePicker.init();
@@ -1274,6 +1279,7 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	    VERSION,
 	    HOME,
 	    WIKI,
+	    MODHOME,
 	  });
 	  ui.undiscordWindow = createElm(undiscordUI);
 	  document.body.appendChild(ui.undiscordWindow);
@@ -1318,6 +1324,14 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	  ui.progressMain = $('#progressBar');
 	  ui.progressIcon = ui.undiscordBtn.querySelector('progress');
 	  ui.percent = $('#progressPercent');
+	  ui.statusPill = $('#statusPill');
+	  ui.stat = {
+	    deleted: $('#statDeleted'), deletedSub: $('#statDeletedSub'), failed: $('#statFailed'),
+	    job: $('#statJob'), jobSub: $('#statJobSub'), time: $('#statTime'), timeSub: $('#statTimeSub'),
+	  };
+	  setInterval(() => {
+	    if (ui.runStart && undiscordCore.state.running) ui.stat.time.textContent = msToHMS(Date.now() - ui.runStart);
+	  }, 1000);
 
 	  // register event listeners
 	  $('#hide').onclick = toggleWindow;
@@ -1419,6 +1433,8 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	    console.log(PREFIX, 'onStart', state, stats);
 	    $('#start').disabled = true;
 	    $('#stop').disabled = false;
+	    ui.statusPill.className = 'pill running';
+	    ui.statusPill.textContent = 'Running';
 
 	    ui.undiscordBtn.classList.add('running');
 	    ui.progressMain.style.display = 'block';
@@ -1439,6 +1455,15 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 
 	    ui.progressIcon.value = value;
 	    ui.progressMain.value = value;
+
+	    // stat tiles
+	    const b = undiscordCore.batch;
+	    ui.stat.deleted.textContent = (b ? b.prevDeleted : 0) + state.delCount;
+	    ui.stat.failed.textContent = (b ? b.prevFailed : 0) + state.failCount;
+	    ui.stat.deletedSub.textContent = state.grandTotal ? `~${state.grandTotal} found in this chat` : 'searching…';
+	    ui.stat.job.textContent = b ? `${b.index} / ${b.total}` : '1 / 1';
+	    ui.stat.jobSub.innerHTML = b && b.label ? redact(b.label) : '&nbsp;';
+	    ui.stat.timeSub.textContent = stats.etr ? `~${msToHMS(stats.etr)} left in this chat` : '';
 
 	    // indeterminate progress bar
 	    if (max) {
@@ -1463,6 +1488,10 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	  undiscordCore.onStop = (state, stats) => {
 	    console.log(PREFIX, 'onStop', state, stats);
 	    if (state.running) return; // a batch job finished, the batch keeps going
+	    ui.statusPill.className = 'pill done';
+	    ui.statusPill.textContent = undiscordCore._userStopped ? 'Stopped' : 'Finished';
+	    ui.stat.deletedSub.textContent = 'total';
+	    ui.stat.timeSub.textContent = undiscordCore._userStopped ? 'stopped by you' : 'all done';
 	    $('#start').disabled = false;
 	    $('#stop').disabled = true;
 	    ui.undiscordBtn.classList.remove('running');
@@ -1490,7 +1519,10 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	    $('input#guildId').value = '@me';
 	    $('input#channelId').value = dms.map(c => c.id).join(',');
 	    if (!$('input#authorId').value.trim()) $('input#authorId').value = getAuthorId();
-	    log.info(`Loaded ${dms.length} DMs. Press Start to delete your messages in all of them.`);
+	    log.info(`Loaded ${dms.length} DMs. Press Delete to remove your messages in all of them.`);
+	    const chip = $('#dmCount');
+	    chip.style.display = '';
+	    chip.textContent = `✓ ${dms.length} DMs queued`;
 	  } catch (err) {
 	    log.error('Error loading DMs', err);
 	  }
@@ -1528,6 +1560,16 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	 
 	  // clear logArea
 	  ui.logArea.innerHTML = '';
+
+	  // reset stat tiles
+	  undiscordCore.batch = null;
+	  undiscordCore._userStopped = false;
+	  ui.runStart = Date.now();
+	  ui.stat.deleted.textContent = '0';
+	  ui.stat.failed.textContent = '0';
+	  ui.stat.time.textContent = '0h 0m 0s';
+	  ui.stat.job.textContent = '–';
+	  ui.stat.deletedSub.innerHTML = ui.stat.jobSub.innerHTML = ui.stat.timeSub.innerHTML = '&nbsp;';
 
 	  undiscordCore.resetState();
 	  undiscordCore.options = {
