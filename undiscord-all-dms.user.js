@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Undiscord (All DMs)
 // @description     Delete your messages in ALL your Discord DMs automatically, one after another. Based on Undiscord by victornpb.
-// @version         5.2.6.2
+// @version         5.2.6.3
 // @author          victornpb (original Undiscord), mubashirX (All DMs mod)
 // @homepageURL     https://github.com/mubashirX/undiscord-all-dms
 // @supportURL      https://github.com/mubashirX/undiscord-all-dms/issues
@@ -21,7 +21,8 @@
  * Undiscord (All DMs) is a modified version of Undiscord.
  * Original project: https://github.com/victornpb/undiscord (MIT, (c) 2019-2025 Victornpb and contributors).
  * Changes in this fork: "Load ALL my DMs" button, single confirmation for batch runs,
- * failed DMs are skipped instead of aborting the batch, rate-limit delay fix.
+ * failed DMs are skipped instead of aborting the batch, rate-limit handling that waits what Discord asks for,
+ * 2s pause between chats, redesigned UI with live stats.
  */
 (function () {
 	'use strict';
@@ -426,6 +427,7 @@
 	const replaceInterpolations = (str, obj, removeMissing = false) => str.replace(/\{\{([\w_]+)\}\}/g, (m, key) => obj[key] || (removeMissing ? '' : m));
 
 	const PREFIX$1 = '[UNDISCORD]';
+	const BATCH_JOB_DELAY = 2000; // ms to wait between chats in a batch
 
 	/**
 	 * Delete all messages in a Discord channel or DM
@@ -537,6 +539,12 @@
 	      this.resetState();
 	      this.options.askForConfirmation = false;
 	      this.state.running = true; // continue running
+
+	      // short pause between chats so back-to-back searches don't trigger Discord's rate limit
+	      if (i < queue.length - 1) {
+	        await wait(BATCH_JOB_DELAY);
+	        if (this._userStopped) break;
+	      }
 	    }
 
 	    this.batch.prevDeleted += this.state.delCount;
@@ -711,18 +719,16 @@
 	    if (!resp.ok) {
 	      // searching messages too fast
 	      if (resp.status === 429) {
+	        // wait exactly what Discord asks for (retry_after, in seconds) plus a 1s safety buffer
 	        let w = (await resp.json()).retry_after * 1000;
-	        w = w || this.options.searchDelay; // Fix retry_after 0
+	        w = (w || 1000) + 1000;
 
 	        this.stats.throttledCount++;
 	        this.stats.throttledTotalTime += w;
-	        this.options.searchDelay += w; // increase delay
-	        w = this.options.searchDelay;
-	        log.warn(`Being rate limited by the API for ${w}ms! Increasing search delay...`);
+	        log.warn(`Rate limited by Discord while searching. Waiting ${(w / 1000).toFixed(1)}s before retrying...`);
 	        this.printStats();
-	        log.verb(`Cooling down for ${w * 2}ms before retrying...`);
 
-	        await wait(w * 2);
+	        await wait(w);
 	        return await this.search();
 	      }
 	      else {
