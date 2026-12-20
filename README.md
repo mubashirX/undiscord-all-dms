@@ -31,7 +31,7 @@
   <img src="assets/screenshot.png" alt="Undiscord All DMs window: All DMs card, live stats for deleted, failed, current chat and elapsed time, and the log" width="85%">
 </p>
 
-A redesigned window with a one-click **All DMs** card, live **stat tiles** (deleted · failed · chat *x / N* · elapsed), a status badge, a gradient progress bar and a quick-start guide. **Streamer mode** blurs names and IDs so you can share your screen safely.
+A quiet, focused window: one-click **All DMs** at the top, a live stats strip (deleted · failed · chat *x / N* · elapsed), a thin progress line and a readable log. **Streamer mode** hides names and IDs so you can share your screen safely.
 
 ## 🚀 Install
 
