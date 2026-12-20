@@ -50,8 +50,8 @@ Updates come in through Tampermonkey's normal update check.
 |:---:|---|
 | **1** | Open **[discord.com/app](https://discord.com/app)** in your browser (not the desktop app). |
 | **2** | Click the 🗑️ **trash icon** in the top-right toolbar to open the Undiscord window. |
-| **3** | Under **Channel ID**, click **Load ALL my DMs**. Your user ID, `@me` and all your DM channel IDs are filled in. |
-| **4** | *(Optional)* Untick **Include group DMs** before loading if you only want 1-on-1 chats. |
+| **3** | At the top of the sidebar, click **Load ALL my DMs**. Your open DMs **and closed DMs with friends** are queued, and your user ID is filled in. |
+| **4** | *(Optional)* Untick **Include group DMs** or **Include closed DMs with friends** before loading. |
 | **5** | Click **▶ Delete** and confirm once. It now goes through every DM by itself. Watch the log; press **Stop** at any time. |
 
 All of Undiscord's filters still work and apply to **every** DM in the run: text search, `has: link` / `has: file`, regex pattern, message ID range and date range.
@@ -62,6 +62,7 @@ All of Undiscord's filters still work and apply to **every** DM in the run: text
 |---|:---:|:---:|
 | Delete your messages in one DM | ✅ | ✅ |
 | Fill in **all** your DMs with one click | ❌ | ✅ |
+| Finds **closed** DMs with friends (and closes them again after) | ❌ | ✅ |
 | One confirmation for the whole run | ❌ | ✅ |
 | One broken DM doesn't stop the whole run | ❌ | ✅ |
 | Shows the person's name for each DM in the log | ❌ | ✅ |
@@ -71,13 +72,20 @@ All of Undiscord's filters still work and apply to **every** DM in the run: text
 
 ## 📦 DMs you already closed
 
-Discord only lists DMs that are still **open in your sidebar**. To include closed ones:
+Discord's DM list only contains DMs that are **open in your sidebar**. There are two ways to reach closed ones:
+
+**Closed DMs with friends: automatic.** With **Include closed DMs with friends** ticked, *Load ALL my DMs* asks Discord for your DM with each friend (one per second). This returns the existing conversation, even if you closed it. **Nothing is sent to anyone.** DMs that had to be reopened are **closed again** when the run ends, so your sidebar looks the same as before.
+
+**Closed DMs with people who aren't your friends: data package.**
 
 1. In Discord, go to **User Settings → Data & Privacy → Request all of my data** and wait for the email.
 2. Unzip the package.
-3. In the Undiscord window, open **Wipe Archive**, pick `messages/index.json`, then press **Start**.
+3. In the Undiscord window, open **Wipe archive**, pick `messages/index.json`, then press **Delete messages**.
 
-That fills in the same channel list, so the run works exactly like above.
+This covers every conversation you've ever had, including servers. Conversations you can no longer access are skipped automatically.
+
+> [!NOTE]
+> If Discord asks for a captcha while looking up friends, the lookup stops and everything found so far stays queued. Use the data package for the rest.
 
 ## 🐢 Speed & rate limits
 

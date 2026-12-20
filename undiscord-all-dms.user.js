@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name            Undiscord (All DMs)
 // @description     Delete your messages in ALL your Discord DMs automatically, one after another. Based on Undiscord by victornpb.
-// @version         5.2.7
+// @version         5.3.0
 // @author          victornpb (original Undiscord), mubashirX (All DMs mod)
 // @homepageURL     https://github.com/mubashirX/undiscord-all-dms
 // @supportURL      https://github.com/mubashirX/undiscord-all-dms/issues
@@ -22,7 +22,7 @@
  * Original project: https://github.com/victornpb/undiscord (MIT, (c) 2019-2025 Victornpb and contributors).
  * Changes in this fork: "Load ALL my DMs" button, single confirmation for batch runs,
  * failed DMs are skipped instead of aborting the batch, rate-limit handling that waits what Discord asks for,
- * 2s pause between chats, redesigned UI with live stats.
+ * 2s pause between chats, redesigned UI with live stats, closed DMs with friends.
  */
 (function () {
 	'use strict';
@@ -257,9 +257,10 @@
         <div class="sidebar scroll">
             <div class="hero">
                 <div class="hero-title">All DMs</div>
-                <div class="hero-desc">Queue every open DM, then press Delete once. Each chat is processed in turn.</div>
+                <div class="hero-desc">Queue your DMs, then press Delete once. Each chat is processed in turn.</div>
                 <button id="getAllDms" class="primary block">Load ALL my DMs</button>
                 <label class="check" style="margin-top:10px"><input id="includeGroupDms" type="checkbox" checked>Include group DMs</label>
+                <label class="check" title="Looks up the DM with each friend, even if you closed it. Nothing is sent. Reopened DMs are closed again when the run ends."><input id="includeFriends" type="checkbox" checked>Include closed DMs with friends</label>
                 <div id="dmCount" class="chip" style="display:none"></div>
             </div>
 
@@ -431,6 +432,7 @@
 
 	const PREFIX$1 = '[UNDISCORD]';
 	const BATCH_JOB_DELAY = 2000; // ms to wait between chats in a batch
+	const FRIEND_LOOKUP_DELAY = 1000; // ms between friend DM lookups (keeps it slow and polite)
 
 	/**
 	 * Delete all messages in a Discord channel or DM
@@ -1417,6 +1419,7 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	      const text = await file.text();
 	      const json = JSON.parse(text);
 	      const channelIds = Object.keys(json);
+	      for (const id of channelIds) if (json[id]) dmLabels[id] = String(json[id]).replace(/^Direct Message with /, '');
 	      channelIdField.value = channelIds.join(',');
 	      log.info(`Loaded ${channelIds.length} channels.`);
 	    } catch(err) {
@@ -1511,35 +1514,116 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	  };
 	}
 
-	// channelId -> readable name, filled by loadAllDms (used for log lines)
+	// channelId -> readable name, filled by loadAllDms / archive import (used for log lines)
 	const dmLabels = {};
+	// DMs that were closed and had to be reopened to reach them; closed again after the run
+	const reopenedDms = new Set();
+
+	const API = 'https://discord.com/api/v9';
+	const userLabel = u => (u && (u.global_name || u.username)) || '';
+
+	// fetch with a simple wait-and-retry when Discord rate limits us
+	async function apiFetch(url, opts = {}, tries = 4) {
+	  for (let i = 0; i < tries; i++) {
+	    const resp = await fetch(url, opts);
+	    if (resp.status !== 429) return resp;
+	    const body = await resp.json().catch(() => ({}));
+	    const w = ((body.retry_after || 1) * 1000) + 1000;
+	    log.warn(`Rate limited by Discord. Waiting ${(w / 1000).toFixed(1)}s...`);
+	    await wait(w);
+	  }
+	  return fetch(url, opts);
+	}
 
 	async function loadAllDms() {
 	  const authToken = $('input#token').value.trim() || fillToken();
 	  if (!authToken) return;
+	  const headers = { 'Authorization': authToken };
+	  const chip = $('#dmCount');
+	  const setChip = t => { chip.style.display = ''; chip.textContent = t; };
+	  if (loadAllDms.busy) return log.warn('Already loading DMs...');
+	  loadAllDms.busy = true;
 	  try {
-	    const resp = await fetch('https://discord.com/api/v9/users/@me/channels', { headers: { 'Authorization': authToken } });
+	    // 1) DMs that are open in the sidebar
+	    const resp = await apiFetch(`${API}/users/@me/channels`, { headers });
 	    if (!resp.ok) return log.error(`Could not load DMs, API responded with status ${resp.status}`);
 	    const channels = await resp.json();
 	    const withGroups = $('input#includeGroupDms').checked;
 	    // type 1 = DM, type 3 = group DM
 	    const dms = channels.filter(c => c.type === 1 || (withGroups && c.type === 3));
 	    for (const c of dms) {
-	      dmLabels[c.id] = c.name || (c.recipients || []).map(u => u.global_name || u.username).join(', ') || c.id;
+	      dmLabels[c.id] = c.name || (c.recipients || []).map(userLabel).join(', ') || c.id;
 	    }
+	    log.info(`Found ${dms.length} open DMs.`);
+
+	    // 2) closed DMs with friends: asking for the DM channel returns the existing one (nothing is sent)
+	    if ($('input#includeFriends').checked) {
+	      const relResp = await apiFetch(`${API}/users/@me/relationships`, { headers });
+	      if (!relResp.ok) {
+	        log.warn(`Could not load friends list (status ${relResp.status}), skipping closed DMs.`);
+	      } else {
+	        const openWith = new Set(dms.filter(c => c.type === 1).flatMap(c => (c.recipients || []).map(u => u.id)));
+	        const friends = (await relResp.json()).filter(r => r.type === 1 && !openWith.has(r.id));
+	        log.info(`Looking up closed DMs with ${friends.length} friends...`);
+	        let found = 0;
+	        for (let i = 0; i < friends.length; i++) {
+	          setChip(`Looking up closed DMs... ${i + 1} / ${friends.length}`);
+	          const f = friends[i];
+	          const r = await apiFetch(`${API}/users/@me/channels`, {
+	            method: 'POST',
+	            headers: { ...headers, 'Content-Type': 'application/json' },
+	            body: JSON.stringify({ recipients: [f.id] }),
+	          });
+	          const body = await r.json().catch(() => ({}));
+	          if (body.captcha_key || body.captcha_sitekey) {
+	            log.warn('Discord asked for a captcha, so the friend lookup stopped here. The DMs found so far are queued. For the rest, use "Wipe archive" with your data package.');
+	            break;
+	          }
+	          if (r.ok && body.id && body.type === 1) {
+	            if (!dms.some(c => c.id === body.id)) {
+	              dms.push(body);
+	              reopenedDms.add(body.id);
+	              dmLabels[body.id] = userLabel(f.user) || f.nickname || f.id;
+	              found++;
+	            }
+	          } else {
+	            log.verb(`Could not open DM with ${redact(userLabel(f.user) || f.id)} (status ${r.status}), skipping.`);
+	          }
+	          await wait(FRIEND_LOOKUP_DELAY);
+	        }
+	        log.info(`Found ${found} closed DMs with friends.`);
+	      }
+	    }
+
 	    $('input#guildId').value = '@me';
 	    $('input#channelId').value = dms.map(c => c.id).join(',');
 	    if (!$('input#authorId').value.trim()) $('input#authorId').value = getAuthorId();
-	    log.info(`Loaded ${dms.length} DMs. Press "Delete messages" to remove yours in all of them.`);
-	    const chip = $('#dmCount');
-	    chip.style.display = '';
-	    chip.textContent = `${dms.length} conversations queued`;
+	    log.info(`Queued ${dms.length} DMs. Press "Delete messages" to remove yours in all of them.`);
+	    setChip(`${dms.length} conversations queued` + (reopenedDms.size ? ` (${reopenedDms.size} closed)` : ''));
 	  } catch (err) {
 	    log.error('Error loading DMs', err);
+	  } finally {
+	    loadAllDms.busy = false;
 	  }
 	}
 
-	async function startAction() {
+	// close the DMs we reopened so the sidebar looks like before (closing a DM never deletes anything)
+	async function recloseDms(authToken) {
+	  if (!reopenedDms.size) return;
+	  log.info(`Closing ${reopenedDms.size} DMs that were reopened to reach them...`);
+	  for (const id of [...reopenedDms]) {
+	    try {
+	      await apiFetch(`${API}/channels/${id}`, { method: 'DELETE', headers: { 'Authorization': authToken } });
+	    } catch (err) {
+	      log.verb('Could not close DM', redact(id));
+	    }
+	    reopenedDms.delete(id);
+	    await wait(500);
+	  }
+	  log.info('Done closing reopened DMs.');
+	}
+
+	async function runDeletion() {
 	  console.log(PREFIX, 'startAction');
 	  // general
 	  const authorId = $('input#authorId').value.trim();
@@ -1614,6 +1698,7 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	    } catch (err) {
 	      log.error('CoreException', err);
 	    }
+
 	  }
 	  // single channel
 	  else {
@@ -1624,6 +1709,14 @@ body.undiscord-pick-message.after [id^="message-content-"]:hover::after {
 	      undiscordCore.stop();
 	    }
 	  }
+	}
+
+	// run, then close any DMs we reopened, however the run ended (batch or single chat)
+	async function startAction() {
+	  await runDeletion();
+	  if (!reopenedDms.size) return;
+	  const authToken = $('input#token').value.trim() || fillToken();
+	  if (authToken) await recloseDms(authToken);
 	}
 
 	function stopAction() {
