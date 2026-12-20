@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" role="img" aria-label="Animation: Undiscord All DMs goes through each DM one by one and deletes your messages">
+  <style>
+    text { font-family: "gg sans", "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+    .h { font-size: 13px; font-weight: 700; fill: #949ba4; letter-spacing: .04em; }
+    .name { font-size: 15px; fill: #dbdee1; }
+    .log { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; }
+
+    /* 5 DMs, 2.4s each = 12s loop */
+    .sel { animation: sel 12s ease-in-out infinite; }
+    @keyframes sel {
+      0%, 17%   { transform: translateY(0) }
+      20%, 37%  { transform: translateY(48px) }
+      40%, 57%  { transform: translateY(96px) }
+      60%, 77%  { transform: translateY(144px) }
+      80%, 97%  { transform: translateY(192px) }
+      100%      { transform: translateY(0) }
+    }
+
+    /* messages: appear, then get deleted one by one, every 2.4s */
+    .m1 { animation: m1 2.4s ease-in-out infinite; }
+    .m2 { animation: m2 2.4s ease-in-out infinite; }
+    .m3 { animation: m3 2.4s ease-in-out infinite; }
+    @keyframes m1 { 0% { opacity: 0 } 10%, 35% { opacity: 1; transform: translateX(0) } 45%, 100% { opacity: 0; transform: translateX(30px) } }
+    @keyframes m2 { 0% { opacity: 0 } 10%, 50% { opacity: 1; transform: translateX(0) } 60%, 100% { opacity: 0; transform: translateX(30px) } }
+    @keyframes m3 { 0% { opacity: 0 } 10%, 65% { opacity: 1; transform: translateX(0) } 75%, 100% { opacity: 0; transform: translateX(30px) } }
+    .other { animation: other 2.4s ease-in-out infinite; }
+    @keyframes other { 0% { opacity: 0 } 10%, 90% { opacity: 1 } 100% { opacity: 0 } }
+
+    /* status lines, one per DM */
+    .s { opacity: 0; }
+    .s1 { animation: s1 12s infinite; } .s2 { animation: s2 12s infinite; } .s3 { animation: s3 12s infinite; }
+    .s4 { animation: s4 12s infinite; } .s5 { animation: s5 12s infinite; }
+    @keyframes s1 { 0%, 19.9% { opacity: 1 } 20%, 100% { opacity: 0 } }
+    @keyframes s2 { 0%, 19.9% { opacity: 0 } 20%, 39.9% { opacity: 1 } 40%, 100% { opacity: 0 } }
+    @keyframes s3 { 0%, 39.9% { opacity: 0 } 40%, 59.9% { opacity: 1 } 60%, 100% { opacity: 0 } }
+    @keyframes s4 { 0%, 59.9% { opacity: 0 } 60%, 79.9% { opacity: 1 } 80%, 100% { opacity: 0 } }
+    @keyframes s5 { 0%, 79.9% { opacity: 0 } 80%, 100% { opacity: 1 } }
+
+    /* checkmarks appear as each DM finishes */
+    .c1 { animation: c1 12s infinite; } .c2 { animation: c2 12s infinite; } .c3 { animation: c3 12s infinite; }
+    .c4 { animation: c4 12s infinite; } .c5 { animation: c5 12s infinite; }
+    @keyframes c1 { 0%, 17% { opacity: 0 } 18%, 99% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes c2 { 0%, 37% { opacity: 0 } 38%, 99% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes c3 { 0%, 57% { opacity: 0 } 58%, 99% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes c4 { 0%, 77% { opacity: 0 } 78%, 99% { opacity: 1 } 100% { opacity: 0 } }
+    @keyframes c5 { 0%, 97% { opacity: 0 } 98%, 99% { opacity: 1 } 100% { opacity: 0 } }
+
+    .bar { animation: bar 12s linear infinite; }
+    @keyframes bar { 0% { width: 0 } 98% { width: 560px } 100% { width: 560px } }
+  </style>
+
+  <!-- window -->
+  <rect width="900" height="440" rx="16" fill="#1e1f22"/>
+  <circle cx="24" cy="22" r="6" fill="#ED4245"/>
+  <circle cx="44" cy="22" r="6" fill="#FEE75C"/>
+  <circle cx="64" cy="22" r="6" fill="#57F287"/>
+  <text x="450" y="27" text-anchor="middle" class="h">UNDISCORD · ALL DMs</text>
+
+  <!-- sidebar -->
+  <rect x="12" y="44" width="260" height="384" rx="10" fill="#2b2d31"/>
+  <text x="32" y="74" class="h">DIRECT MESSAGES</text>
+
+  <rect class="sel" x="22" y="92" width="240" height="40" rx="6" fill="#404249"/>
+
+  <g>
+    <circle cx="50" cy="112" r="14" fill="#5865F2"/><text x="74" y="117" class="name">alex</text>
+    <circle cx="50" cy="160" r="14" fill="#EB459E"/><text x="74" y="165" class="name">sam</text>
+    <circle cx="50" cy="208" r="14" fill="#57F287"/><text x="74" y="213" class="name">study group</text>
+    <circle cx="50" cy="256" r="14" fill="#FEE75C"/><text x="74" y="261" class="name">jordan</text>
+    <circle cx="50" cy="304" r="14" fill="#ED4245"/><text x="74" y="309" class="name">riley</text>
+  </g>
+  <g fill="#57F287" font-size="16" font-weight="700">
+    <text class="c1" x="240" y="117">✓</text>
+    <text class="c2" x="240" y="165">✓</text>
+    <text class="c3" x="240" y="213">✓</text>
+    <text class="c4" x="240" y="261">✓</text>
+    <text class="c5" x="240" y="309">✓</text>
+  </g>
+
+  <rect x="22" y="368" width="240" height="44" rx="8" fill="#5865F2"/>
+  <text x="142" y="395" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Load ALL my DMs</text>
+
+  <!-- chat -->
+  <rect x="284" y="44" width="604" height="300" rx="10" fill="#313338"/>
+
+  <g class="other">
+    <circle cx="316" cy="84" r="16" fill="#80848e"/>
+    <rect x="344" y="70" width="260" height="28" rx="14" fill="#2b2d31"/>
+    <rect x="358" y="80" width="190" height="8" rx="4" fill="#6d6f78"/>
+  </g>
+  <g class="m1">
+    <circle cx="316" cy="140" r="16" fill="#5865F2"/>
+    <rect x="344" y="126" width="320" height="28" rx="14" fill="#404249"/>
+    <rect x="358" y="136" width="250" height="8" rx="4" fill="#b5bac1"/>
+  </g>
+  <g class="m2">
+    <circle cx="316" cy="196" r="16" fill="#5865F2"/>
+    <rect x="344" y="182" width="230" height="28" rx="14" fill="#404249"/>
+    <rect x="358" y="192" width="160" height="8" rx="4" fill="#b5bac1"/>
+  </g>
+  <g class="other">
+    <circle cx="316" cy="252" r="16" fill="#80848e"/>
+    <rect x="344" y="238" width="200" height="28" rx="14" fill="#2b2d31"/>
+    <rect x="358" y="248" width="130" height="8" rx="4" fill="#6d6f78"/>
+  </g>
+  <g class="m3">
+    <circle cx="316" cy="308" r="16" fill="#5865F2"/>
+    <rect x="344" y="294" width="290" height="28" rx="14" fill="#404249"/>
+    <rect x="358" y="304" width="220" height="8" rx="4" fill="#b5bac1"/>
+  </g>
+  <text x="872" y="330" text-anchor="end" font-size="12" fill="#6d6f78">only YOUR messages are deleted</text>
+
+  <!-- log / status -->
+  <rect x="284" y="356" width="604" height="72" rx="10" fill="#111214"/>
+  <g class="log" fill="#57F287">
+    <text class="s s1" x="302" y="384">▶ Starting job... (1/5) alex</text>
+    <text class="s s2" x="302" y="384">▶ Starting job... (2/5) sam</text>
+    <text class="s s3" x="302" y="384">▶ Starting job... (3/5) study group</text>
+    <text class="s s4" x="302" y="384">▶ Starting job... (4/5) jordan</text>
+    <text class="s s5" x="302" y="384">▶ Starting job... (5/5) riley</text>
+  </g>
+  <rect x="302" y="402" width="560" height="8" rx="4" fill="#2b2d31"/>
+  <rect class="bar" x="302" y="402" width="0" height="8" rx="4" fill="#5865F2"/>
+</svg>
